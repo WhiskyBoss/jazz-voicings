@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>爵士無根音 Voicing 探索 Jazz Rootless Voicings</title>
+<style>
+:root{--bg:#0e1220;--panel:#171d33;--panel2:#1f2745;--ink:#eef0fa;--muted:#9aa3c7;--accent:#e8b93e;--accent2:#5ec8d8;--line:#2c3560;--good:#57b96a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55}
+header{padding:20px 16px 8px;text-align:center}
+h1{margin:0;font-size:1.55rem}
+h1 .en{display:block;font-size:.78rem;color:var(--accent);letter-spacing:.26em;text-transform:uppercase;margin-top:4px}
+.sub{color:var(--muted);font-size:.92rem;max-width:740px;margin:8px auto 0}
+main{max-width:940px;margin:0 auto;padding:12px 12px 28px;display:grid;gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{margin:0 0 10px;font-size:1.05rem;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:9px}
+.lab{font-size:.85rem;color:var(--muted);min-width:64px}
+button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:.92rem;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#221a02;font-weight:700;border-color:var(--accent)}
+.kb{position:relative;height:150px;background:#0a0d18;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.wk{position:absolute;top:0;height:100%;background:linear-gradient(#fdfdf8,#e8e6da);border-right:1px solid #b9b6a8;border-radius:0 0 5px 5px}
+.bk{position:absolute;top:0;height:60%;background:linear-gradient(#3a3a42,#101014);border-radius:0 0 4px 4px;z-index:2}
+.keylab{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:.62rem;color:#8a8778;pointer-events:none}
+.hl{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#221a02;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+.bk .hl{bottom:8px;width:22px;height:22px;background:var(--accent2);color:#04222a}
+.staffwrap{background:#f7f3e8;border-radius:10px;padding:6px 4px;margin:10px 0}
+table.deg{width:100%;border-collapse:collapse;font-size:.92rem}
+table.deg th,table.deg td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+table.deg th{color:var(--muted);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.card.sel{border-color:var(--accent)}
+.card h3{margin:0 0 2px;font-size:1.25rem}
+.card .fn{color:var(--accent2);font-size:.82rem}
+.card .notes{font-size:1rem;margin:7px 0 2px}
+.card .degs{color:var(--muted);font-size:.85rem}
+.move{font-size:.9rem;color:var(--muted);margin-top:10px}
+.move b{color:var(--accent)}
+.note-txt{font-size:.9rem;color:var(--muted)}
+.msg{color:var(--accent);font-size:.88rem;min-height:1.2em}
+footer{max-width:940px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.82rem}
+@media(max-width:560px){h1{font-size:1.28rem}.kb{height:118px}.hl{width:21px;height:21px;font-size:.55rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>爵士無根音 Voicing 探索<span class="en">Jazz Rootless Voicings Explorer</span></h1>
+  <p class="sub">Bill Evans 式的 <strong>rootless voicing</strong>（無根音和弦）：鋼琴省略根音（交給貝斯），以三音、七音等導音（guide tones）加上 9、13 等延伸音構成。探索 A／B 型、shell voicing、drop-2／drop-3，以及任意調的 ii–V–I 聲部進行。</p>
+</header>
+<main>
+  <section>
+    <h2>和弦探索</h2>
+    <div class="row"><span class="lab">根音</span><span id="roots"></span></div>
+    <div class="row"><span class="lab">和弦類型</span><span id="types"></span></div>
+    <div class="row"><span class="lab">Voicing</span><span id="styles"></span></div>
+    <div class="kb" id="kb1"></div>
+    <div class="staffwrap"><svg id="staff" viewBox="0 0 340 150" width="100%" role="img" aria-label="五線譜音符顯示"></svg></div>
+    <table class="deg"><thead><tr><th>音級 Degree</th><th>音名</th><th>角色</th></tr></thead><tbody id="degBody"></tbody></table>
+    <div class="row" style="margin-top:11px">
+      <button id="playChord">▶ 播放和弦</button>
+      <label style="font-size:.9rem;color:var(--muted)"><input type="checkbox" id="withBass" checked> 加貝斯根音（模擬樂團）</label>
+    </div>
+    <p class="msg" id="audioMsg"></p>
+  </section>
+
+  <section>
+    <h2>ii–V–I 聲部進行（Voice Leading）</h2>
+    <div class="row"><span class="lab">調性</span><span id="keys"></span></div>
+    <div class="row">
+      <button id="modeMajor">大調 ii–V–I</button>
+      <button id="modeMinor">小調 iiø–V–i</button>
+      <label style="font-size:.9rem;color:var(--muted)"><input type="checkbox" id="altV"> V 改用 altered（V7alt）</label>
+    </div>
+    <div class="cards" id="progCards"></div>
+    <div class="kb" id="kb2"></div>
+    <p class="move" id="moveInfo"></p>
+    <div class="row"><button id="playProg">▶ 播放進行（含貝斯根音）</button></div>
+    <p class="note-txt">系統自動在每個和弦的 A／B 型（及八度位置）中挑選總移動量最小的組合——這正是 rootless voicing 的精髓：三音與七音（guide tones）多以半音或共同音連接，例如 ii 的 ♭7 下行半音成為 V 的 3，V 的 ♭7 下行半音成為 I 的 3。點選卡片可在下方鍵盤查看該和弦。</p>
+  </section>
+
+  <section>
+    <h2>理論筆記</h2>
+    <p class="note-txt">
+      <strong>Rootless A 型</strong>由三音開始向上疊（例：Dm7 = F–A–C–E，即 ♭3–5–♭7–9）；<strong>B 型</strong>由七音開始（Dm7 = C–E–F–A，即 ♭7–9–♭3–5）。屬七和弦常用 13 取代五音（G7 A 型 = B–E–F–A，即 3–13–♭7–9）。<br>
+      <strong>Shell voicing</strong>只用根音＋三音＋七音，是伴奏與即興時的骨架；<strong>drop-2／drop-3</strong>把密集排列的第二／第三高音降低八度，拉開聲部間距，常用於吉他與管樂編曲。<br>
+      <strong>Altered 屬和弦（7alt）</strong>使用 ♭9、♯9、♯11、♭13 等變化延伸音，本頁 A 型取 3–♭13–♭7–♭9。<br>
+      簡化說明：voicing 固定為四音（shell 為三音）且置於中音域；實際演奏會依旋律、音域與樂團編制調整。音名拼寫依音級字母正確拼寫（例如 F♯maj7 的七音拼作 E♯）。
+    </p>
+  </section>
+</main>
+<footer>
+  <p>免責聲明：本網站僅供音樂教育與學習用途，voicing 整理依爵士鋼琴常見教學慣例，實際用法因風格與演奏者而異。所有運算與合成音訊皆在本機瀏覽器進行，不上傳任何資料。</p>
+</footer>
+<script>
+(function(){
+'use strict';
+/* ---------- theory core ---------- */
+var LETTERS='CDEFGAB';
+var NATURAL={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+var ROOT_NAMES=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B']; /* by pc, jazz flat preference */
+var MINOR_TONICS={0:'C',1:'C#',2:'D',3:'Eb',4:'E',5:'F',6:'F#',7:'G',8:'Ab',9:'A',10:'Bb',11:'B'};
+function pcOfName(name){
+  var pc=NATURAL[name[0]];
+  for(var i=1;i<name.length;i++){if(name[i]==='#')pc++;else if(name[i]==='b')pc--;}
+  return ((pc%12)+12)%12;
+}
+function accStr(diff){return diff===0?'':(diff>0?Array(diff+1).join('#'):Array(-diff+1).join('b'));}
+function spellFromLetter(letter,targetPc){
+  var diff=((targetPc-NATURAL[letter]+18)%12)-6;
+  return letter+accStr(diff);
+}
+function degreeNumber(label){return parseInt(label.replace(/[^0-9]/g,''),10);}
+function spellDegree(rootName,rootPc,label,semis){
+  var li=LETTERS.indexOf(rootName[0])+degreeNumber(label)-1;
+  var letter=LETTERS[((li%7)+7)%7];
+  return spellFromLetter(letter,((rootPc+semis)%12+12)%12);
+}
+var CHORD_TYPES={
+ maj7:{label:'maj7 大七',suffix:'maj7',tones:{'1':0,'3':4,'5':7,'7':11,'9':14,'#11':18,'13':21}},
+ dom7:{label:'7 屬七',suffix:'7',tones:{'1':0,'3':4,'5':7,'b7':10,'9':14,'#11':18,'13':21}},
+ min7:{label:'m7 小七',suffix:'m7',tones:{'1':0,'b3':3,'5':7,'b7':10,'9':14,'11':17}},
+ m7b5:{label:'m7♭5 半減七',suffix:'m7b5',tones:{'1':0,'b3':3,'b5':6,'b7':10,'b9':13,'11':17}},
+ alt:{label:'7alt 變化屬七',suffix:'7alt',tones:{'1':0,'3':4,'b7':10,'b9':13,'#9':15,'#11':18,'b13':20}},
+ minMaj7:{label:'m(maj7) 小大七',suffix:'m(maj7)',tones:{'1':0,'b3':3,'5':7,'7':11,'9':14,'11':17}}
+};
+var ROOTLESS={
+ maj7:{A:['3','5','7','9'],B:['7','9','3','13']},
+ dom7:{A:['3','13','b7','9'],B:['b7','9','3','13']},
+ min7:{A:['b3','5','b7','9'],B:['b7','9','b3','5']},
+ m7b5:{A:['b3','b5','b7','b9'],B:['b7','b9','b3','b5']},
+ alt:{A:['3','b13','b7','b9'],B:['b7','b9','3','b13']},
+ minMaj7:{A:['b3','5','7','9'],B:['7','9','b3','5']}
+};
+function thirdLabel(type){return CHORD_TYPES[type].tones['b3']!==undefined?'b3':'3';}
+function seventhLabel(type){return CHORD_TYPES[type].tones['b7']!==undefined?'b7':'7';}
+function fifthLabel(type){return CHORD_TYPES[type].tones['b5']!==undefined?'b5':(CHORD_TYPES[type].tones['5']!==undefined?'5':'b13');}
+function degreeSequence(type,style){
+  if(style==='rootlessA')return ROOTLESS[type].A.slice();
+  if(style==='rootlessB')return ROOTLESS[type].B.slice();
+  if(style==='shell')return ['1',seventhLabel(type),thirdLabel(type)];
+  if(style==='shellB')return ['1',thirdLabel(type),seventhLabel(type)];
+  return ['1',thirdLabel(type),fifthLabel(type),seventhLabel(type)]; /* close / drop base */
+}
+function placeNotes(rootPc,rootName,type,labels,targetLow){
+  var tones=CHORD_TYPES[type].tones,notes=[],prev=-1;
+  labels.forEach(function(label){
+    var semis=tones[label],pc=((rootPc+semis)%12+12)%12;
+    var midi;
+    if(prev<0){midi=targetLow+((pc-targetLow)%12+12)%12;}
+    else{midi=prev+1+((pc-(prev+1))%12+12)%12;}
+    notes.push({midi:midi,pc:pc,degree:label,name:spellDegree(rootName,rootPc,label,semis)});
+    prev=midi;
+  });
+  return notes;
+}
+function dropVoicing(notes,n){
+  var sorted=notes.slice().sort(function(a,b){return a.midi-b.midi;});
+  var idx=sorted.length-n;
+  var out=sorted.map(function(x,i){
+    return i===idx?{midi:x.midi-12,pc:x.pc,degree:x.degree,name:x.name}:x;
+  });
+  return out.sort(function(a,b){return a.midi-b.midi;});
+}
+var STYLES={rootlessA:'Rootless A 型',rootlessB:'Rootless B 型',shell:'Shell（1–7–3）',shellB:'Shell（1–3–7）',close:'密集排列 Close',drop2:'Drop-2',drop3:'Drop-3'};
+function voicing(rootPc,rootName,type,style){
+  rootName=rootName||ROOT_NAMES[((rootPc%12)+12)%12];
+  if(style==='drop2'||style==='drop3'){
+    var close=placeNotes(rootPc,rootName,type,degreeSequence(type,'close'),57);
+    return dropVoicing(close,style==='drop2'?2:3);
+  }
+  var target=(style==='shell'||style==='shellB')?45:(style==='close'?57:50);
+  return placeNotes(rootPc,rootName,type,degreeSequence(type,style),target);
+}
+function chordTones(rootPc,rootName,type){
+  rootName=rootName||ROOT_NAMES[((rootPc%12)+12)%12];
+  var tones=CHORD_TYPES[type].tones;
+  return Object.keys(tones).map(function(label){
+    return {degree:label,semis:tones[label],pc:((rootPc+tones[label])%12+12)%12,
+      name:spellDegree(rootName,rootPc,label,tones[label])};
+  }).sort(function(a,b){return a.semis-b.semis;});
+}
+function chordName(rootName,type){return rootName+CHORD_TYPES[type].suffix;}
+function iiVI(keyPc,minor,altV){
+  var tonic=minor?MINOR_TONICS[keyPc]:ROOT_NAMES[keyPc];
+  function rootAt(letterSteps,semis){
+    var letter=LETTERS[(LETTERS.indexOf(tonic[0])+letterSteps)%7];
+    var pc=((keyPc+semis)%12+12)%12;
+    return {rootPc:pc,rootName:spellFromLetter(letter,pc)};
+  }
+  var ii=rootAt(1,2),V=rootAt(4,7),I={rootPc:keyPc,rootName:tonic};
+  ii.type=minor?'m7b5':'min7';ii.fn=minor?'iiø':'ii';
+  V.type=altV?'alt':'dom7';V.fn=altV?'V7alt':'V';
+  I.type=minor?'minMaj7':'maj7';I.fn=minor?'i':'I';
+  [ii,V,I].forEach(function(c){c.name=chordName(c.rootName,c.type);});
+  return [ii,V,I];
+}
+function voiceLeading(chords){
+  var cand=chords.map(function(c){
+    var list=[];
+    ['A','B'].forEach(function(form){
+      var base=voicing(c.rootPc,c.rootName,c.type,form==='A'?'rootlessA':'rootlessB');
+      [-12,0,12].forEach(function(shift){
+        var notes=base.map(function(n){return {midi:n.midi+shift,pc:n.pc,degree:n.degree,name:n.name};});
+        if(notes[0].midi>=50&&notes[notes.length-1].midi<=77)list.push({form:form,notes:notes}); /* realistic LH comping register */
+      });
+    });
+    return list;
+  });
+  function moveCost(a,b){var s=0;for(var i=0;i<a.length;i++)s+=Math.abs(a[i].midi-b[i].midi);return s;}
+  /* DP over chords */
+  var dp=cand[0].map(function(c){
+    var center=c.notes.reduce(function(s,n){return s+n.midi;},0)/c.notes.length;
+    return {cost:Math.abs(center-60)*1.0+(c.form==='B'?0.4:0),path:[c]};
+  });
+  for(var k=1;k<chords.length;k++){
+    dp=cand[k].map(function(c){
+      var best=null;
+      dp.forEach(function(prev){
+        var cost=prev.cost+moveCost(prev.path[prev.path.length-1].notes,c.notes);
+        if(!best||cost<best.cost)best={cost:cost,path:prev.path.concat([c])};
+      });
+      return best;
+    });
+  }
+  var best=dp.reduce(function(a,b){return b.cost<a.cost?b:a;});
+  var movements=[],total=0;
+  for(var t=0;t+1<best.path.length;t++){
+    var mv=best.path[t].notes.map(function(n,i){return best.path[t+1].notes[i].midi-n.midi;});
+    movements.push(mv);total+=mv.reduce(function(s,x){return s+Math.abs(x);},0);
+  }
+  return {forms:best.path.map(function(p){return p.form;}),
+    voicings:best.path.map(function(p){return p.notes;}),
+    movements:movements,totalMovement:total};
+}
+
+/* ---------- audio ---------- */
+var audioCtx=null;
+function ensureAudio(){
+  if(audioCtx)return audioCtx;
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  try{audioCtx=new AC();}catch(e){return null;}
+  return audioCtx;
+}
+function pianoTone(ctx,midi,t,dur,vol){
+  var f=440*Math.pow(2,(midi-69)/12);
+  [[f,'sine',vol],[f*2,'triangle',vol*0.35],[f*3,'sine',vol*0.12]].forEach(function(p){
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=p[1];o.frequency.value=p[0];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p[2],t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+    o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur+0.05);
+  });
+}
+function playNotes(notes,bassMidi,when,dur){
+  var ctx=ensureAudio();
+  if(!ctx){document.getElementById('audioMsg').textContent='此瀏覽器不支援 WebAudio，無法播放（理論顯示不受影響）。';return false;}
+  if(ctx.resume)ctx.resume();
+  document.getElementById('audioMsg').textContent='';
+  var t=when||ctx.currentTime+0.05;
+  notes.forEach(function(n,i){pianoTone(ctx,n.midi,t+i*0.015,dur||1.8,0.16);});
+  if(bassMidi!=null)pianoTone(ctx,bassMidi,t,(dur||1.8)+0.4,0.2);
+  return true;
+}
+
+/* ---------- UI ---------- */
+var state={rootPc:2,type:'min7',style:'rootlessA',keyPc:0,minor:false,altV:false,progSel:0};
+function el(id){return document.getElementById(id);}
+function buttonRow(container,items,getVal,setVal){
+  container.innerHTML='';
+  items.forEach(function(it){
+    var b=document.createElement('button');b.textContent=it.label;
+    if(getVal()===it.value)b.className='on';
+    b.addEventListener('click',function(){setVal(it.value);render();});
+    container.appendChild(b);
+  });
+}
+var KB_LOW=48,KB_HIGH=84; /* C3..C6 */
+function renderKeyboard(container,notes){
+  var whites=[];for(var m=KB_LOW;m<=KB_HIGH;m++)if([0,2,4,5,7,9,11].indexOf(m%12)>=0)whites.push(m);
+  var w=100/whites.length,html='';
+  var hl={};notes.forEach(function(n){hl[n.midi]=n.degree;});
+  whites.forEach(function(m,i){
+    html+='<div class="wk" style="left:'+(i*w)+'%;width:'+w+'%">'+
+      (m%12===0?'<span class="keylab">C'+(Math.floor(m/12)-1)+'</span>':'')+
+      (hl[m]!==undefined?'<span class="hl">'+hl[m]+'</span>':'')+'</div>';
+  });
+  for(var b=KB_LOW;b<=KB_HIGH;b++){
+    if([1,3,6,8,10].indexOf(b%12)<0)continue;
+    var wi=whites.indexOf(b-1);
+    html+='<div class="bk" style="left:'+((wi+1)*w-w*0.32)+'%;width:'+(w*0.64)+'%">'+
+      (hl[b]!==undefined?'<span class="hl">'+hl[b]+'</span>':'')+'</div>';
+  }
+  container.innerHTML=html;
+}
+function staffStep(note){
+  var letter=note.name[0],acc=note.pc-NATURAL[letter];
+  if(acc>6)acc-=12;if(acc<-6)acc+=12;
+  var octave=Math.floor((note.midi-acc)/12)-1;
+  return LETTERS.indexOf(letter)+octave*7;
+}
+function renderStaff(notes){
+  var gap=11,bottomY=104; /* E4 bottom line */
+  function y(step){return bottomY-(step-30)*(gap/2);}
+  var s='';
+  for(var i=0;i<5;i++){var ly=bottomY-i*gap;s+='<line x1="14" y1="'+ly+'" x2="330" y2="'+ly+'" stroke="#444" stroke-width="1"/>';}
+  s+='<text x="18" y="'+(bottomY+4)+'" font-size="44" fill="#333">𝄞</text>';
+  var x0=92,dx=notes.length>1?Math.min(52,210/(notes.length-1)):0;
+  notes.forEach(function(n,i){
+    var step=staffStep(n),x=x0+i*dx,yy=y(step);
+    for(var ls=28;ls>=step;ls-=2)s+='<line x1="'+(x-11)+'" y1="'+y(ls)+'" x2="'+(x+11)+'" y2="'+y(ls)+'" stroke="#444"/>';
+    for(var hs=40;hs<=step;hs+=2)s+='<line x1="'+(x-11)+'" y1="'+y(hs)+'" x2="'+(x+11)+'" y2="'+y(hs)+'" stroke="#444"/>';
+    var acc=n.name.slice(1);
+    if(acc)s+='<text x="'+(x-17)+'" y="'+(yy+5)+'" font-size="16" fill="#222">'+(acc[0]==='#'?'♯':'♭')+'</text>';
+    s+='<ellipse cx="'+x+'" cy="'+yy+'" rx="8" ry="5.6" fill="#1c2340" transform="rotate(-14 '+x+' '+yy+')"/>';
+    s+='<text x="'+x+'" y="140" font-size="12" text-anchor="middle" fill="#333">'+n.name+' ('+n.degree+')</text>';
+  });
+  el('staff').innerHTML=s;
+}
+var ROLE={'1':'根音（貝斯負責）','3':'三音・導音','b3':'小三音・導音','5':'五音','b5':'減五音','7':'大七音・導音','b7':'小七音・導音','9':'九音延伸','b9':'♭9 變化延伸','#9':'♯9 變化延伸','11':'十一音延伸','#11':'♯11 延伸','13':'十三音延伸','b13':'♭13 變化延伸'};
+function render(){
+  buttonRow(el('roots'),ROOT_NAMES.map(function(n,pc){return{label:n,value:pc};}),
+    function(){return state.rootPc;},function(v){state.rootPc=v;});
+  buttonRow(el('types'),Object.keys(CHORD_TYPES).map(function(t){return{label:CHORD_TYPES[t].label,value:t};}),
+    function(){return state.type;},function(v){state.type=v;});
+  buttonRow(el('styles'),Object.keys(STYLES).map(function(s){return{label:STYLES[s],value:s};}),
+    function(){return state.style;},function(v){state.style=v;});
+  buttonRow(el('keys'),ROOT_NAMES.map(function(n,pc){return{label:state.minor?MINOR_TONICS[pc]:n,value:pc};}),
+    function(){return state.keyPc;},function(v){state.keyPc=v;});
+  el('modeMajor').className=state.minor?'':'on';
+  el('modeMinor').className=state.minor?'on':'';
+  var rootName=ROOT_NAMES[state.rootPc];
+  var notes=voicing(state.rootPc,rootName,state.type,state.style);
+  renderKeyboard(el('kb1'),notes);
+  renderStaff(notes);
+  el('degBody').innerHTML=notes.map(function(n){
+    return '<tr><td><b>'+n.degree+'</b></td><td>'+n.name+'</td><td>'+(ROLE[n.degree]||'')+'</td></tr>';
+  }).join('')+'<tr><td colspan="3" style="color:var(--muted)">'+chordName(rootName,state.type)+' — '+STYLES[state.style]+
+    (state.style.indexOf('rootless')===0?'（不含根音 '+rootName+'，由貝斯彈奏）':'')+'</td></tr>';
+  /* progression */
+  var chords=iiVI(state.keyPc,state.minor,state.altV);
+  var vl=voiceLeading(chords);
+  el('progCards').innerHTML=chords.map(function(c,i){
+    var ns=vl.voicings[i];
+    return '<div class="card'+(state.progSel===i?' sel':'')+'" data-i="'+i+'"><span class="fn">'+c.fn+'・Rootless '+vl.forms[i]+' 型</span>'+
+      '<h3>'+c.name+'</h3><div class="notes">'+ns.map(function(n){return n.name;}).join(' – ')+'</div>'+
+      '<div class="degs">音級 '+ns.map(function(n){return n.degree;}).join(' · ')+'</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(el('progCards').querySelectorAll('.card'),function(card){
+    card.addEventListener('click',function(){state.progSel=+card.getAttribute('data-i');render();});
+  });
+  renderKeyboard(el('kb2'),vl.voicings[state.progSel]);
+  el('moveInfo').innerHTML='聲部移動（半音）：'+vl.movements.map(function(mv,i){
+    return chords[i].name+' → '+chords[i+1].name+'：'+mv.map(function(x){return (x>0?'+':'')+x;}).join(' / ');
+  }).join('；')+'。總移動量 <b>'+vl.totalMovement+'</b> 個半音（A/B 型組合：'+vl.forms.join('–')+'）。';
+  state._chords=chords;state._vl=vl;state._notes=notes;
+}
+el('modeMajor').addEventListener('click',function(){state.minor=false;render();});
+el('modeMinor').addEventListener('click',function(){state.minor=true;render();});
+el('altV').addEventListener('change',function(){state.altV=this.checked;render();});
+el('playChord').addEventListener('click',function(){
+  var bass=el('withBass').checked?36+state.rootPc+12:null; /* root around C2-C3 */
+  if(bass!==null&&bass>50)bass-=12;
+  playNotes(state._notes,bass);
+});
+el('playProg').addEventListener('click',function(){
+  var ctx=ensureAudio();
+  if(!ctx){playNotes([],null);return;}
+  var t0=ctx.currentTime+0.06;
+  state._chords.forEach(function(c,i){
+    var bass=36+c.rootPc;if(bass<41)bass+=12;
+    playNotes(state._vl.voicings[i],bass,t0+i*1.5,1.7);
+  });
+  state._chords.forEach(function(_,i){
+    setTimeout(function(){state.progSel=i;render();},i*1500);
+  });
+});
+render();
+
+window.__app={voicing:voicing,chordTones:chordTones,iiVI:iiVI,voiceLeading:voiceLeading,
+  dropVoicing:dropVoicing,spellDegree:spellDegree,pcOfName:pcOfName,chordName:chordName,
+  CHORD_TYPES:CHORD_TYPES,ROOTLESS:ROOTLESS,ROOT_NAMES:ROOT_NAMES,STYLES:STYLES,
+  state:state,render:render,playNotes:playNotes};
+})();
+</script>
+</body>
+</html>
